@@ -15,7 +15,7 @@ A native **Berry** app for **AWTRIX NG** (Ulanzi TC002 52×16 & TC001 32×8 / ES
 - **Offline Date-Aware Countdown:** Automatically shows `X DAYS TO HALLOWEEN` during October (configurable `countdown_days`, default `22` to cover Oct 10–31), switches to a live `HH:MM:SS` timer on Oct 30, and enters full Halloween Day mode on Oct 31.
 - **Auto-Hide Off-Season:** Uses `should_show()` to stay out of rotation outside Halloween season.
 - **Animated Haunted Scene:** Flickering jack-o'-lantern, swooping pixel bat, bobbing ghost, crescent moon, and twinkling purple/orange stars.
-- **Interactive Trick-or-Treat Button:** Press **Select** (middle button) or the **Knob** while the app is active to trigger a Trick-or-Treat surprise!
+- **Interactive Trick-or-Treat Button:** Press **Select** (middle button) while the app is active to trigger a Trick-or-Treat surprise!
 
 ## Installation
 

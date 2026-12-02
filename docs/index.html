@@ -32,6 +32,7 @@
     <div class="controls">
       <div class="btn-group">
         <button id="m-days" class="active">Countdown (13 Days)</button>
+        <button id="m-eve">Oct 30 (Live Timer)</button>
         <button id="m-scene">Haunted Scene</button>
         <button id="m-day">Halloween Day</button>
       </div>
@@ -51,14 +52,19 @@
     let mode = 'days', totStart = 0, totIdx = 0, start = performance.now();
     const jokes = ["HAPPY HALLOWEEN! TRICK OR TREAT!","BOO! DID I SCARE YOUR PIXELS?","CANDY TAX: 20% FOR PARENTS!"];
     const treats = ["TREAT! FULL-SIZE CANDY BAR!","TRICK! SPOOKY GHOST BOO!","TREAT! EXTRA REESE'S CUP!","TREAT! WITCH'S BREW BONUS!"];
-    function setMode(m){ mode=m; totStart=0; start=performance.now(); ['days','scene','day'].forEach(k=>document.getElementById('m-'+k).classList.toggle('active',k===m)); document.getElementById('status').textContent='Mode: '+m; }
-    ['days','scene','day'].forEach(k=>document.getElementById('m-'+k).onclick=()=>setMode(k));
+    const glyphs = [["101","010","111","010","101"],["010","111","101","111","101"],["010","111","101","111","010"],["101","111","111","010","000"]];
+    const bgs = ["#3A124A","#1A1A3A","#4A1E04","#103818"];
+    const fgs = ["#FF55CC","#DDEEFF","#FF8800","#55FF44"];
+    function setMode(m){ mode=m; totStart=0; start=performance.now(); ['days','eve','scene','day'].forEach(k=>document.getElementById('m-'+k).classList.toggle('active',k===m)); document.getElementById('status').textContent='Mode: '+m; }
+    ['days','eve','scene','day'].forEach(k=>document.getElementById('m-'+k).onclick=()=>setMode(k));
     document.getElementById('btn-tot').onclick=()=>{ totStart=performance.now(); totIdx=(totIdx+1)%treats.length; };
     function grid(){ return Array.from({length:16},()=>Array(52).fill(null)); }
     function px(g,x,y,c){ if(x>=0&&x<52&&y>=0&&y<16) g[y][x]=c; }
     function rect(g,x,y,w,h,c){ for(let j=0;j<h;j++) for(let i=0;i<w;i++) px(g,x+i,y+j,c); }
+    function drawGlyph(g,idx,ox,oy,c){ for(let r=0;r<5;r++) for(let k=0;k<3;k++) if(glyphs[idx][r][k]==='1') px(g,ox+k,oy+r,c); }
     function txt(g,x,yb,s,c){ let cx=x; for(const ch of s.toUpperCase()){ const b=F[ch]||F[' ']; for(let r=0;r<5;r++) for(let k=0;k<3;k++) if((b[r]>>(2-k))&1) px(g,cx+k,yb-5+r,c); cx+=4; } }
     function pumpkin(g,ox,oy,t){ const gl=['#FFEE33','#FFBB11','#FFFF66','#FF9900'][Math.floor(t/130)%4]; px(g,ox+4,oy,'#22AA33'); px(g,ox+5,oy,'#33CC44'); px(g,ox+4,oy+1,'#22AA33'); px(g,ox+5,oy+1,'#22AA33'); rect(g,ox+2,oy+2,6,1,'#FF8811'); rect(g,ox+1,oy+3,8,7,'#FF6600'); rect(g,ox,oy+4,1,5,'#CC4400'); rect(g,ox+9,oy+4,1,5,'#CC4400'); rect(g,ox+2,oy+10,6,1,'#CC4400'); [[2,4],[3,4],[2,5],[6,4],[7,4],[7,5],[4,6],[5,6],[2,7],[3,8],[4,7],[5,8],[6,7],[7,8]].forEach(([a,b])=>px(g,ox+a,oy+b,gl)); }
+    function pad2(n){ return n<10?'0'+n:''+n; }
     function render(now){
       const g = grid(), t = now - start;
       if(totStart){
@@ -66,10 +72,23 @@
         const msg = treats[totIdx];
         const totalMs = 1300 + (msg.length * 4 + 46) * 48;
         if(dt >= totalMs){ totStart = 0; }
-        else if(dt < 1300){ txt(g,15,6,"TRICK OR","#FF8811"); txt(g,18,14,"TREAT?","#BB55FF"); }
-        else { txt(g,18,6,"SPOOKY!","#BB55FF"); txt(g,52 - Math.floor((dt-1300)/48),14,msg,"#55FF44"); rect(g,0,0,13,16,null); pumpkin(g,1,2,t); rect(g,12,1,1,14,'#3A1655'); }
+        else if(dt < 1300){
+          const spin = Math.floor(dt/100)%4;
+          txt(g,15,6,"TRICK OR","#FF8811"); txt(g,18,14,"TREAT?","#BB55FF");
+          rect(g,2,3,9,9,bgs[spin]); drawGlyph(g,spin,5,5,fgs[spin]);
+        } else {
+          txt(g,18,6,"SPOOKY!","#BB55FF");
+          txt(g,52 - Math.floor((dt-1300)/48),14,msg,fgs[totIdx]);
+          rect(g,0,0,13,16,null);
+          rect(g,2,3,9,9,bgs[totIdx]); drawGlyph(g,totIdx,5,5,fgs[totIdx]);
+          rect(g,12,1,1,14,'#3A1655');
+        }
       } else if(mode === 'days'){
         pumpkin(g,1,2,t); rect(g,12,1,1,14,'#3A1655'); txt(g,13,6,"13 DAYS TO","#FF8811"); txt(g,15,14,"HALLOWEEN","#BB55FF");
+      } else if(mode === 'eve'){
+        const d = new Date(), rem = 86400 - (d.getHours()*3600 + d.getMinutes()*60 + d.getSeconds());
+        const ts = pad2(Math.floor(rem/3600))+':'+pad2(Math.floor((rem%3600)/60))+':'+pad2(rem%60);
+        pumpkin(g,1,2,t); rect(g,12,1,1,14,'#3A1655'); txt(g,17,6,ts,"#FF8811"); txt(g,15,14,"HALLOWEEN","#BB55FF");
       } else if(mode === 'scene'){
         rect(g,0,15,52,1,'#221033'); [[46,1],[47,1],[45,2],[45,3],[46,4],[47,4]].forEach(([x,y])=>px(g,x,y,'#FFEE88'));
         pumpkin(g,21,4,t);
