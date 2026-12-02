@@ -211,7 +211,7 @@ class Halloween
   end
 
   def on_button(btn)
-    if btn == "select" || btn == "knob"
+    if btn == "select"
       self.tot_mode = true
       self.tot_start_ms = now_ms()
       self.tot_result = ((now_ms() / 7) + self.show_count) % 4
