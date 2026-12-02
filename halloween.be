@@ -421,10 +421,8 @@ class Halloween
       top_line = self.pad2(rh) + ":" + self.pad2(rm) + ":" + self.pad2(rs)
     elif self.days_until == 1
       top_line = "1 DAY TO"
-    elif self.days_until < 10
-      top_line = str(self.days_until) + " DAYS TO"
     else
-      top_line = str(self.days_until) + " DAYS"
+      top_line = str(self.days_until) + " DAYS TO"
     end
 
     var top_x = 14 + (38 - text_ink_width(top_line)) / 2

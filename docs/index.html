@@ -66,7 +66,7 @@
         if(dt < 1000){ txt(g,12,6,"TRICK OR","#FF8811"); txt(g,16,14,"TREAT?","#BB55FF"); }
         else { txt(g,10,6,"RESULT:","#BB55FF"); txt(g,52 - Math.floor((dt-1000)/45),14,treats[totIdx],"#55FF44"); }
       } else if(mode === 'days'){
-        pumpkin(g,1,2,t); rect(g,12,1,1,14,'#3A1655'); txt(g,19,6,"13 DAYS","#FF8811"); txt(g,15,14,"HALLOWEEN","#BB55FF");
+        pumpkin(g,1,2,t); rect(g,12,1,1,14,'#3A1655'); txt(g,13,6,"13 DAYS TO","#FF8811"); txt(g,15,14,"HALLOWEEN","#BB55FF");
       } else if(mode === 'scene'){
         rect(g,0,15,52,1,'#221033'); [[46,1],[47,1],[45,2],[45,3],[46,4],[47,4]].forEach(([x,y])=>px(g,x,y,'#FFEE88'));
         pumpkin(g,21,4,t);
