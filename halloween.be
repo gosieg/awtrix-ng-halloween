@@ -494,13 +494,17 @@ class Halloween
       var msg = self.tot_labels[self.tot_result]
       var mw = text_ink_width(msg)
       var st = dt - 1300
-      var sx = 52 - ((st / 48) % (mw + 44))
-      text(14, 6, "SPOOKY RESULT:", 0xBB55FF)
+      var sx = 52 - (st / 48)
+      var hdr = "SPOOKY!"
+      var hx = 13 + (39 - text_ink_width(hdr)) / 2
+      if hx < 13 hx = 13 end
+      text(hx, 6, hdr, 0xBB55FF)
       text(sx, 14, msg, self.tot_fg_colors[self.tot_result])
       rect_fill(0, 0, 13, 16, 0x000000)
       rect_fill(2, 3, 9, 9, self.tot_bg_colors[self.tot_result])
       self.draw_glyph(self.tot_result, 5, 5, self.tot_fg_colors[self.tot_result])
-      if dt > 7000
+      rect_fill(12, 1, 1, 14, 0x3A1655)
+      if st >= (mw + 46) * 48
         self.tot_mode = false
         self.start_ms = now_ms()
       end
@@ -518,12 +522,12 @@ class Halloween
       var msg = self.tot_labels[self.tot_result]
       var mw = text_ink_width(msg)
       var st = dt - 1200
-      var sx = 32 - ((st / 52) % (mw + 36))
+      var sx = 32 - (st / 52)
       text(sx, 6, msg, self.tot_fg_colors[self.tot_result])
       rect_fill(0, 0, 9, 8, 0x000000)
       rect_fill(1, 1, 7, 7, self.tot_bg_colors[self.tot_result])
       self.draw_glyph(self.tot_result, 3, 2, self.tot_fg_colors[self.tot_result])
-      if dt > 6200
+      if st >= (mw + 36) * 52
         self.tot_mode = false
         self.start_ms = now_ms()
       end
