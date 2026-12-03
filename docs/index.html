@@ -37,7 +37,9 @@
         <button id="m-day">Halloween Day</button>
       </div>
       <div class="btn-group">
-        <button id="btn-tot" class="accent">Press Select (Trick or Treat!)</button>
+        <button id="btn-left">&lt; Left (Prev / TRICK)</button>
+        <button id="btn-tot" class="accent">● Select (Trick or Treat!)</button>
+        <button id="btn-right">Right (Next / TREAT) &gt;</button>
       </div>
     </div>
     <div class="bezel"><canvas id="cv" width="624" height="192"></canvas></div>
@@ -48,16 +50,29 @@
   </div>
   <script>
     const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-    const F = {'A':[2,5,7,5,5],'B':[6,5,6,5,6],'C':[3,4,4,4,3],'D':[6,5,5,5,6],'E':[7,4,6,4,7],'F':[7,4,6,4,4],'G':[3,4,5,5,3],'H':[5,5,7,5,5],'I':[7,2,2,2,7],'J':[1,1,1,5,2],'K':[5,5,6,5,5],'L':[4,4,4,4,7],'M':[5,7,5,5,5],'N':[6,5,5,5,5],'O':[2,5,5,5,2],'P':[6,5,6,4,4],'Q':[2,5,5,7,3],'R':[6,5,6,5,5],'S':[3,4,2,1,6],'T':[7,2,2,2,2],'U':[5,5,5,5,7],'V':[5,5,5,5,2],'W':[5,5,5,7,5],'X':[5,5,2,5,5],'Y':[5,5,2,2,2],'Z':[7,1,2,4,7],'0':[7,5,5,5,7],'1':[2,6,2,2,7],'2':[6,1,2,4,7],'3':[6,1,2,1,6],'4':[5,5,7,1,1],'5':[7,4,6,1,6],'6':[3,4,7,5,7],'7':[7,1,2,2,2],'8':[7,5,7,5,7],'9':[7,5,7,1,6],'!':[2,2,2,0,2],'?':[6,1,2,0,2],'%':[5,1,2,4,5],"'":[2,2,0,0,0],'.':[0,0,0,0,2],' ':[0,0,0,0,0],'-':[0,0,7,0,0],':':[0,2,0,2,0]};
-    let mode = 'days', totStart = 0, totIdx = 0, start = performance.now();
+    const F = {'A':[2,5,7,5,5],'B':[6,5,6,5,6],'C':[3,4,4,4,3],'D':[6,5,5,5,6],'E':[7,4,6,4,7],'F':[7,4,6,4,4],'G':[3,4,5,5,3],'H':[5,5,7,5,5],'I':[7,2,2,2,7],'J':[1,1,1,5,2],'K':[5,5,6,5,5],'L':[4,4,4,4,7],'M':[5,7,5,5,5],'N':[6,5,5,5,5],'O':[2,5,5,5,2],'P':[6,5,6,4,4],'Q':[2,5,5,7,3],'R':[6,5,6,5,5],'S':[3,4,2,1,6],'T':[7,2,2,2,2],'U':[5,5,5,5,7],'V':[5,5,5,5,2],'W':[5,5,5,7,5],'X':[5,5,2,5,5],'Y':[5,5,2,2,2],'Z':[7,1,2,4,7],'0':[7,5,5,5,7],'1':[2,6,2,2,7],'2':[6,1,2,4,7],'3':[6,1,2,1,6],'4':[5,5,7,1,1],'5':[7,4,6,1,6],'6':[3,4,7,5,7],'7':[7,1,2,2,2],'8':[7,5,7,5,7],'9':[7,5,7,1,6],'!':[2,2,2,0,2],'?':[6,1,2,0,2],'%':[5,1,2,4,5],"'":[2,2,0,0,0],'.':[0,0,0,0,2],' ':[0,0,0,0,0],'-':[0,0,7,0,0],':':[0,2,0,2,0],'<':[1,2,4,2,1],'>':[4,2,1,2,4]};
+    let mode = 'days', totStage = 0, totIsTreat = false, totStart = 0, totIdx = 0, jokeIdx = 0, start = performance.now();
     const jokes = ["HAPPY HALLOWEEN! TRICK OR TREAT!","BOO! DID I SCARE YOUR PIXELS?","CANDY TAX: 20% FOR PARENTS!"];
-    const treats = ["TREAT! FULL-SIZE CANDY BAR!","TRICK! SPOOKY GHOST BOO!","TREAT! EXTRA REESE'S CUP!","TREAT! WITCH'S BREW BONUS!"];
+    const treats = ["TREAT! FULL-SIZE CANDY BAR!","TRICK! SPOOKY GHOST BOO!","TREAT! EXTRA REESE'S CUP!","TRICK! FLYING BAT ATTACK!"];
     const glyphs = [["101","010","111","010","101"],["010","111","101","111","101"],["010","111","101","111","010"],["101","111","111","010","000"]];
     const bgs = ["#3A124A","#1A1A3A","#4A1E04","#103818"];
     const fgs = ["#FF55CC","#DDEEFF","#FF8800","#55FF44"];
-    function setMode(m){ mode=m; totStart=0; start=performance.now(); ['days','eve','scene','day'].forEach(k=>document.getElementById('m-'+k).classList.toggle('active',k===m)); document.getElementById('status').textContent='Mode: '+m; }
+    function setMode(m){ mode=m; totStage=0; totStart=0; start=performance.now(); ['days','eve','scene','day'].forEach(k=>document.getElementById('m-'+k).classList.toggle('active',k===m)); document.getElementById('status').textContent='Mode: '+m+' (Knob = Global)'; }
     ['days','eve','scene','day'].forEach(k=>document.getElementById('m-'+k).onclick=()=>setMode(k));
-    document.getElementById('btn-tot').onclick=()=>{ totStart=performance.now(); totIdx=(totIdx+1)%treats.length; };
+    document.getElementById('btn-tot').onclick=()=>{
+      if(totStage===1){ totIsTreat=Math.random()<0.5; totIdx=totIsTreat?(Math.random()<0.5?0:2):(Math.random()<0.5?1:3); totStage=2; totStart=performance.now(); }
+      else { totStage=1; totStart=performance.now(); }
+      document.getElementById('status').textContent = totStage===1 ? 'Pick Left (<TRICK) or Right (TREAT>)' : (totIsTreat?'TREAT!':'TRICK!');
+    };
+    function onLR(isRight){
+      if(totStage===1){ totIsTreat=isRight; totIdx=isRight?(Math.random()<0.5?0:2):(Math.random()<0.5?1:3); totStage=2; totStart=performance.now(); document.getElementById('status').textContent=isRight?'TREAT!':'TRICK!'; }
+      else if(totStage===2){ totStage=0; totStart=0; start=performance.now(); document.getElementById('status').textContent='Mode: '+mode; }
+      else if(mode==='days'||mode==='eve'){ setMode('scene'); }
+      else if(mode==='scene'){ setMode('days'); }
+      else { jokeIdx=(jokeIdx+(isRight?1:-1)+jokes.length)%jokes.length; start=performance.now(); }
+    }
+    document.getElementById('btn-left').onclick=()=>onLR(false);
+    document.getElementById('btn-right').onclick=()=>onLR(true);
     function grid(){ return Array.from({length:16},()=>Array(52).fill(null)); }
     function px(g,x,y,c){ if(x>=0&&x<52&&y>=0&&y<16) g[y][x]=c; }
     function rect(g,x,y,w,h,c){ for(let j=0;j<h;j++) for(let i=0;i<w;i++) px(g,x+i,y+j,c); }
@@ -67,18 +82,34 @@
     function pad2(n){ return n<10?'0'+n:''+n; }
     function render(now){
       const g = grid(), t = now - start;
-      if(totStart){
+      if(totStage===1){
+        const dt = now - totStart;
+        if(dt >= 12000){ totStage = 0; }
+        else {
+          const p = Math.floor(dt/400)%2;
+          txt(g,1,6,"<TRICK",p===0?"#BB55FF":"#7722BB");
+          txt(g,28,6,"TREAT>",p===1?"#FF8811":"#CC5500");
+          txt(g,2,14,"PICK A SIDE!","#55FF44");
+        }
+      } else if(totStage===2){
         const dt = now - totStart;
         const msg = treats[totIdx];
-        const totalMs = 1300 + (msg.length * 4 + 46) * 48;
-        if(dt >= totalMs){ totStart = 0; }
-        else if(dt < 1300){
-          const spin = Math.floor(dt/100)%4;
-          txt(g,15,6,"TRICK OR","#FF8811"); txt(g,18,14,"TREAT?","#BB55FF");
-          rect(g,2,3,9,9,bgs[spin]); drawGlyph(g,spin,5,5,fgs[spin]);
+        const totalMs = 1200 + (msg.length * 4 + 46) * 48;
+        if(dt >= totalMs){ totStage = 0; }
+        else if(dt < 1200){
+          if(totIsTreat){
+            const cols=["#FF55CC","#FFCC22","#55FF44","#33DDFF","#FF6600"];
+            for(let i=0;i<12;i++){ const cx=2+((i*11+Math.floor(dt/90))%48), cy=(Math.floor(dt/75)+i*3)%16; px(g,cx,cy,cols[i%5]); px(g,cx+1,cy,cols[(i+2)%5]); }
+            txt(g,14,10,"TREAT!","#FF55CC");
+          } else {
+            if(Math.floor(dt/120)%2===0) rect(g,0,0,52,16,"#260838");
+            const bx = 22 + ((Math.floor(dt/80)%3)-1)*3;
+            rect(g,bx,3,9,9,bgs[totIdx]); drawGlyph(g,totIdx,bx+3,5,fgs[totIdx]);
+            txt(g,16,15,"BOO!!","#55FF44");
+          }
         } else {
-          txt(g,18,6,"SPOOKY!","#BB55FF");
-          txt(g,52 - Math.floor((dt-1300)/48),14,msg,fgs[totIdx]);
+          txt(g,18,6,totIsTreat?"TREAT!":"TRICK!",totIsTreat?"#FF55CC":"#55FF44");
+          txt(g,52 - Math.floor((dt-1200)/48),14,msg,fgs[totIdx]);
           rect(g,0,0,13,16,null);
           rect(g,2,3,9,9,bgs[totIdx]); drawGlyph(g,totIdx,5,5,fgs[totIdx]);
           rect(g,12,1,1,14,'#3A1655');
@@ -98,7 +129,7 @@
         (wu?[[-2,-1],[-3,-2],[2,-1],[3,-2]]:[[-2,1],[-3,1],[2,1],[3,1]]).forEach(([a,b])=>px(g,bx+a,by+b,'#AA44FF'));
       } else {
         txt(g,14,6,"HALLOWEEN!","#BB55FF");
-        const msg = jokes[Math.floor(t/8000)%jokes.length];
+        const msg = jokes[(jokeIdx + Math.floor(t/8000))%jokes.length];
         txt(g,52 - (Math.floor(t/50) % (msg.length*4+52)),14,msg,"#FF8811");
         rect(g,0,0,13,16,null); pumpkin(g,1,2,t); rect(g,12,1,1,14,'#3A1655');
       }

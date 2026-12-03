@@ -15,8 +15,10 @@ class Halloween
   var is_halloween
   var days_until
 
-  # Interactive Trick-or-Treat state (press Select or Knob)
+  # Interactive Trick-or-Treat state (Select opens prompt, Left=TRICK, Right=TREAT)
   var tot_mode
+  var tot_stage
+  var tot_is_treat
   var tot_start_ms
   var tot_result
   var tot_labels
@@ -38,6 +40,8 @@ class Halloween
     self.current_text = ""
     self.text_w = 0
     self.tot_mode = false
+    self.tot_stage = 0
+    self.tot_is_treat = false
     self.tot_start_ms = 0
     self.tot_result = 0
 
@@ -212,9 +216,46 @@ class Halloween
 
   def on_button(btn)
     if btn == "select"
-      self.tot_mode = true
-      self.tot_start_ms = now_ms()
-      self.tot_result = ((now_ms() / 7) + self.show_count) % 4
+      if self.tot_mode && self.tot_stage == 1
+        # Select during prompt picks randomly
+        var pick_treat = ((now_ms() / 7) + self.show_count) % 2 == 0
+        self.tot_is_treat = pick_treat
+        self.tot_result = pick_treat ? ((((now_ms() / 11) % 2) == 0) ? 0 : 2) : ((((now_ms() / 11) % 2) == 0) ? 1 : 3)
+        self.tot_stage = 2
+        self.tot_start_ms = now_ms()
+      else
+        self.tot_mode = true
+        self.tot_stage = 1
+        self.tot_start_ms = now_ms()
+      end
+      return true
+    elif btn == "left" || btn == "right"
+      if self.tot_mode
+        if self.tot_stage == 1
+          self.tot_is_treat = (btn == "right")
+          if self.tot_is_treat
+            self.tot_result = (((now_ms() / 7) + self.show_count) % 2 == 0) ? 0 : 2
+          else
+            self.tot_result = (((now_ms() / 7) + self.show_count) % 2 == 0) ? 1 : 3
+          end
+          self.tot_stage = 2
+          self.tot_start_ms = now_ms()
+        elif (now_ms() - self.tot_start_ms) > 500
+          self.tot_mode = false
+          self.tot_stage = 0
+          self.start_ms = now_ms()
+        end
+      elif !self.is_halloween && self.days_until >= 1
+        # Toggle between Countdown (0-10s) and Haunted scene (10-20s)
+        var el = now_ms() - self.start_ms
+        self.start_ms = (el < 10000) ? (now_ms() - 10000) : now_ms()
+      else
+        var step = (btn == "right") ? 1 : -1
+        var n = size(self.jokes)
+        self.show_count = (self.show_count + step + n) % n
+        self.pick_message()
+        self.start_ms = now_ms() - 4400
+      end
       return true
     end
     return false
@@ -484,21 +525,54 @@ class Halloween
 
   def draw_tot_large()
     var dt = now_ms() - self.tot_start_ms
-    if dt < 1300
-      var spin = (dt / 100) % 4
-      text(15, 6, "TRICK OR", 0xFF8811)
-      text(18, 14, "TREAT?", 0xBB55FF)
-      rect_fill(2, 3, 9, 9, self.tot_bg_colors[spin])
-      self.draw_glyph(spin, 5, 5, self.tot_fg_colors[spin])
+    if self.tot_stage == 1
+      if dt >= 12000
+        self.tot_mode = false
+        self.tot_stage = 0
+        self.start_ms = now_ms()
+        return
+      end
+      var p = (dt / 400) % 2
+      text(1, 6, "<TRICK", p == 0 ? 0xBB55FF : 0x7722BB)
+      var tr_w = text_ink_width("TREAT>")
+      text(52 - tr_w - 1, 6, "TREAT>", p == 1 ? 0xFF8811 : 0xCC5500)
+      var sub = "PICK A SIDE!"
+      text((52 - text_ink_width(sub)) / 2, 14, sub, 0x55FF44)
+      return
+    end
+
+    if dt < 1200
+      if self.tot_is_treat
+        # Candy shower celebration!
+        var cols = [0xFF55CC, 0xFFCC22, 0x55FF44, 0x33DDFF, 0xFF6600]
+        for i : 0 .. 11
+          var cx = 2 + ((i * 11 + (dt / 90)) % 48)
+          var cy = ((dt / 75) + i * 3) % 16
+          self.px(cx, cy, cols[i % 5])
+          self.px(cx + 1, cy, cols[(i + 2) % 5])
+        end
+        var hdr = "TREAT!"
+        text((52 - text_ink_width(hdr)) / 2, 10, hdr, 0xFF55CC)
+      else
+        # Spooky jump-scare flash (ghost/bat)
+        if (dt / 120) % 2 == 0
+          rect_fill(0, 0, 52, 16, 0x260838)
+        end
+        var bx = 22 + (((dt / 80) % 3) - 1) * 3
+        rect_fill(bx, 3, 9, 9, self.tot_bg_colors[self.tot_result])
+        self.draw_glyph(self.tot_result, bx + 3, 5, self.tot_fg_colors[self.tot_result])
+        text(14, 15, "BOO!!", 0x55FF44)
+      end
     else
       var msg = self.tot_labels[self.tot_result]
       var mw = text_ink_width(msg)
-      var st = dt - 1300
+      var st = dt - 1200
       var sx = 52 - (st / 48)
-      var hdr = "SPOOKY!"
+      var hdr = self.tot_is_treat ? "TREAT!" : "TRICK!"
+      var hcol = self.tot_is_treat ? 0xFF55CC : 0x55FF44
       var hx = 13 + (39 - text_ink_width(hdr)) / 2
       if hx < 13 hx = 13 end
-      text(hx, 6, hdr, 0xBB55FF)
+      text(hx, 6, hdr, hcol)
       text(sx, 14, msg, self.tot_fg_colors[self.tot_result])
       rect_fill(0, 0, 13, 16, 0x000000)
       rect_fill(2, 3, 9, 9, self.tot_bg_colors[self.tot_result])
@@ -506,6 +580,7 @@ class Halloween
       rect_fill(12, 1, 1, 14, 0x3A1655)
       if st >= (mw + 46) * 48
         self.tot_mode = false
+        self.tot_stage = 0
         self.start_ms = now_ms()
       end
     end
@@ -513,15 +588,30 @@ class Halloween
 
   def draw_tot_small()
     var dt = now_ms() - self.tot_start_ms
-    if dt < 1200
-      var spin = (dt / 100) % 4
-      rect_fill(1, 1, 7, 7, self.tot_bg_colors[spin])
-      self.draw_glyph(spin, 3, 2, self.tot_fg_colors[spin])
-      text(10, 6, "BOO?", 0xFF8811)
+    if self.tot_stage == 1
+      if dt >= 12000
+        self.tot_mode = false
+        self.tot_stage = 0
+        self.start_ms = now_ms()
+        return
+      end
+      var q = "<TRICK  OR  TREAT>"
+      var total_w = text_ink_width(q) + 32 + 10
+      var sx = 32 - ((dt / 50) % total_w)
+      text(sx, 6, q, 0xFF8811)
+      return
+    end
+
+    if dt < 1000
+      if self.tot_is_treat
+        text(4, 6, "TREAT!", 0xFF55CC)
+      else
+        text(4, 6, "BOO!!", 0x55FF44)
+      end
     else
       var msg = self.tot_labels[self.tot_result]
       var mw = text_ink_width(msg)
-      var st = dt - 1200
+      var st = dt - 1000
       var sx = 32 - (st / 52)
       text(sx, 6, msg, self.tot_fg_colors[self.tot_result])
       rect_fill(0, 0, 9, 8, 0x000000)
@@ -529,6 +619,7 @@ class Halloween
       self.draw_glyph(self.tot_result, 3, 2, self.tot_fg_colors[self.tot_result])
       if st >= (mw + 36) * 52
         self.tot_mode = false
+        self.tot_stage = 0
         self.start_ms = now_ms()
       end
     end
