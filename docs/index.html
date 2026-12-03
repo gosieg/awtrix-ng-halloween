@@ -94,7 +94,7 @@
       } else if(totStage===2){
         const dt = now - totStart;
         const msg = treats[totIdx];
-        const totalMs = 1200 + (msg.length * 4 + 46) * 48;
+        const totalMs = 1200 + (msg.length * 4 + 60) * 48;
         if(dt >= totalMs){ totStage = 0; }
         else if(dt < 1200){
           if(totIsTreat){

@@ -203,6 +203,9 @@ class Halloween
   end
 
   def duration()
+    if self.tot_mode
+      return 60000
+    end
     if !self.is_halloween && self.days_until >= 1
       return 20000
     end
@@ -578,7 +581,7 @@ class Halloween
       rect_fill(2, 3, 9, 9, self.tot_bg_colors[self.tot_result])
       self.draw_glyph(self.tot_result, 5, 5, self.tot_fg_colors[self.tot_result])
       rect_fill(12, 1, 1, 14, 0x3A1655)
-      if st >= (mw + 46) * 48
+      if st >= (mw + width() + 8) * 48
         self.tot_mode = false
         self.tot_stage = 0
         self.start_ms = now_ms()
